@@ -46,7 +46,7 @@ spec:
     }
   }
 
-  options { timeout(time: 30, unit: 'MINUTES'); disableConcurrentBuilds() }
+  options { timeout(time: 90, unit: 'MINUTES'); disableConcurrentBuilds() }
 
   environment {
     DH = credentials('dockerhub')            // gives DH_USR and DH_PSW (masked in the log)
@@ -91,7 +91,7 @@ spec:
             printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}' "$AUTH" > /kaniko/.docker/config.json
             for c in backend frontend worker; do
               /kaniko/executor --context="dir://$WORKSPACE/$c" --dockerfile="$WORKSPACE/$c/Dockerfile" \
-                --destination="$DH_USR/kubechron-$c:$IMAGE_TAG" --destination="$DH_USR/kubechron-$c:latest" --cleanup
+                --destination="$DH_USR/kubechron-$c:$IMAGE_TAG" --destination="$DH_USR/kubechron-$c:latest" --cleanup --push-retry=3
             done
           '''
         }
